@@ -1,0 +1,21 @@
+# Virtual Environments
+venv/
+.venv/
+
+# Environment Variables
+.env
+
+
+# Databases and Logs
+server/database.db
+logs/security.log
+generator/security.log
+agent/security.log
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# PyInstaller Build Folders
+build/
+*.spec

@@ -67,11 +67,25 @@ def dashboard():
     # Grab the 10 most recent alerts
     alerts = conn.execute('SELECT * FROM alerts ORDER BY id DESC LIMIT 10').fetchall()
     
+    # Calculate stats for the dashboard
+    total_logs = conn.execute('SELECT COUNT(*) FROM logs').fetchone()[0]
+    critical_alerts = conn.execute("SELECT COUNT(*) FROM alerts WHERE severity = 'CRITICAL'").fetchone()[0]
+    high_alerts = conn.execute("SELECT COUNT(*) FROM alerts WHERE severity = 'HIGH'").fetchone()[0]
+    other_alerts = conn.execute("SELECT COUNT(*) FROM alerts WHERE severity NOT IN ('CRITICAL', 'HIGH')").fetchone()[0]
+    unique_ips = conn.execute('SELECT COUNT(DISTINCT ip) FROM logs').fetchone()[0]
+    
     conn.close()
     
     # Send this data to our HTML file
-    return render_template('dashboard.html', logs=logs, alerts=alerts)
+    return render_template('dashboard.html', 
+                           logs=logs, 
+                           alerts=alerts, 
+                           total_logs=total_logs,
+                           critical_alerts=critical_alerts,
+                           high_alerts=high_alerts,
+                           other_alerts=other_alerts,
+                           unique_ips=unique_ips)
 
 if __name__ == '__main__':
     print("Starting Central SIEM Server on port 5000...")
-    app.run(port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)
